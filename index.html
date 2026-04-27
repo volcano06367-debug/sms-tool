@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GZHAYYQ · SMS Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F3EF;
+    --surface: #FFFFFF;
+    --border: #E2DDD6;
+    --text: #1A1714;
+    --muted: #8A8480;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 0 0 60px; }
+
+  header { background: var(--text); color: #F5F3EF; padding: 16px 40px; display: flex; align-items: center; gap: 14px; }
+  .logo-mark { width: 30px; height: 30px; background: #F5F3EF; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+  .logo-text { font-size: 14px; font-weight: 500; letter-spacing: .04em; }
+  .logo-sub { font-size: 11px; opacity: .45; font-weight: 300; margin-top: 1px; }
+
+  .auto-banner { background: #E3F5EE; border-bottom: 1px solid #9FE1CB; padding: 10px 40px; font-size: 13px; color: #085041; display: none; align-items: center; gap: 8px; }
+  .auto-banner.visible { display: flex; }
+  .auto-dot { width: 8px; height: 8px; border-radius: 50%; background: #1D9E75; flex-shrink: 0; }
+
+  .main { max-width: 800px; margin: 0 auto; padding: 36px 24px 0; }
+
+  .section-head { font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .section-head::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  label { font-size: 11px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .req { color: #C04040; margin-left: 2px; }
+  input { font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 12px; outline: none; transition: border-color .15s; width: 100%; }
+  input::placeholder { color: #C8C3BB; }
+  input:focus { border-color: #9A948E; }
+  input.auto-filled { background: #F0FBF6; border-color: #9FE1CB; }
+
+  .btn-generate { width: 100%; margin-top: 8px; padding: 13px; background: var(--text); color: #F5F3EF; border: none; border-radius: var(--radius); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: opacity .15s, transform .1s; display: flex; align-items: center; justify-content: center; gap: 8px; letter-spacing: .02em; }
+  .btn-generate:hover { opacity: .86; }
+  .btn-generate:active { transform: scale(.99); }
+
+  .divider { height: 1px; background: var(--border); margin: 32px 0 24px; display: none; }
+  .divider.visible { display: block; }
+
+  .results { display: none; }
+  .results.visible { display: block; }
+
+  .status-suggest { font-size: 12px; padding: 8px 12px; border-radius: var(--radius-sm); margin-bottom: 14px; border: 0.5px solid; }
+  .status-suggest.s1 { background: #E6F1FB; border-color: #85B7EB; color: #0C447C; }
+  .status-suggest.s2 { background: #FAEEDA; border-color: #FAC775; color: #633806; }
+  .status-suggest.s3 { background: #E1F5EE; border-color: #9FE1CB; color: #085041; }
+  .status-suggest.s4 { background: #EAF3DE; border-color: #C0DD97; color: #27500A; }
+
+  .sms-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px 18px; margin-bottom: 9px; transition: opacity .2s; }
+  .sms-card.dim { opacity: .35; }
+  .sms-card.highlight { border-color: #1D9E75; box-shadow: 0 0 0 3px #E1F5EE; }
+  .sms-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; gap: 10px; }
+  .sms-tag { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px; letter-spacing: .03em; flex-shrink: 0; }
+  .sms-body { font-family: 'DM Mono', monospace; font-size: 12.5px; line-height: 1.85; color: #3A3530; white-space: pre-wrap; border-left: 2px solid var(--border); padding-left: 12px; margin-bottom: 11px; }
+  .sms-foot { display: flex; align-items: center; gap: 8px; }
+  .btn-copy { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500; color: var(--muted); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 5px 14px; cursor: pointer; transition: all .15s; }
+  .btn-copy:hover { color: var(--text); border-color: #9A948E; }
+  .btn-copy.copied { color: #085041; border-color: #9FE1CB; background: #E3F5EE; }
+  .recommended-badge { font-size: 11px; color: #085041; background: #E3F5EE; padding: 2px 8px; border-radius: 4px; }
+  .dim-note { font-size: 11px; color: var(--muted); font-style: italic; }
+
+  .hint { font-size: 12px; color: var(--muted); background: #FAF8F5; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; margin-top: 14px; line-height: 1.7; }
+
+  @media (max-width: 560px) { .form-grid, .form-grid-3 { grid-template-columns: 1fr; } header, .auto-banner { padding-left: 16px; padding-right: 16px; } .main { padding: 24px 14px 0; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">🛋️</div>
+  <div>
+    <div class="logo-text">GZHAYYQ · SMS Generator</div>
+    <div class="logo-sub">Sofa Delivery Message Tool</div>
+  </div>
+</header>
+
+<div class="auto-banner" id="autoBanner">
+  <div class="auto-dot"></div>
+  <span>已从 Excel 表格自动读取订单信息，直接点击「生成全部短信模板」即可</span>
+</div>
+
+<div class="main">
+
+  <div class="section-head">订单信息</div>
+
+  <div class="form-grid">
+    <div class="field"><label>顾客姓名<span class="req">*</span></label><input id="name" placeholder="e.g. Katherine"></div>
+    <div class="field"><label>收货地址<span class="req">*</span></label><input id="address" placeholder="e.g. 251 Travers Cir Apt D, Amherst, NY 14228"></div>
+  </div>
+  <div class="form-grid">
+    <div class="field"><label>顾客电话</label><input id="custphone" placeholder="e.g. (716) 400-4213"></div>
+    <div class="field"><label>订单状态</label><input id="status" placeholder="e.g. 已下单 / 已发货 / 已预约 / 已收货"></div>
+  </div>
+  <div class="form-grid">
+    <div class="field"><label>承运公司</label><input id="carrier" placeholder="e.g. Estes / T-force / FedEx / XPO"></div>
+    <div class="field"><label>物流单号</label><input id="tracking" placeholder="e.g. 116-8288647"></div>
+  </div>
+  <div class="form-grid">
+    <div class="field"><label>预计送达日期</label><input id="date" placeholder="e.g. May 3rd"></div>
+    <div class="field"><label>异常原因</label><input id="reason" placeholder="e.g. weather conditions（选填）"></div>
+  </div>
+  <div class="form-grid">
+    <div class="field"><label>承运商电话（预约用）</label><input id="carrierphone" placeholder="e.g. (800) 333-7400（选填）"></div>
+    <div class="field"><label>PRO# 货运单号</label><input id="pro" placeholder="e.g. 235292606（选填）"></div>
+  </div>
+
+  <button class="btn-generate" onclick="generate()">生成全部短信模板 ↓</button>
+
+  <div class="divider" id="divider"></div>
+
+  <div class="results" id="results">
+    <div class="section-head">生成结果</div>
+    <div id="statusSuggest"></div>
+
+    <div class="sms-card" id="card1">
+      <div class="sms-top">
+        <span class="sms-tag" style="background:#E8F0FB;color:#1A3D7A">1 · 发货前 — 地址确认</span>
+        <div class="sms-foot">
+          <span class="recommended-badge" id="rec1" style="display:none">建议发送</span>
+          <button class="btn-copy" onclick="cp(1,this)">复制</button>
+        </div>
+      </div>
+      <div class="sms-body" id="t1"></div>
+    </div>
+
+    <div class="sms-card" id="card2">
+      <div class="sms-top">
+        <span class="sms-tag" style="background:#FBF0E0;color:#7A4A10">2 · 已发货</span>
+        <div class="sms-foot">
+          <span class="recommended-badge" id="rec2" style="display:none">建议发送</span>
+          <button class="btn-copy" onclick="cp(2,this)">复制</button>
+        </div>
+      </div>
+      <div class="sms-body" id="t2"></div>
+    </div>
+
+    <div class="sms-card" id="card3">
+      <div class="sms-top">
+        <span class="sms-tag" style="background:#E3F5EE;color:#0D5C3A">3 · 即将送达</span>
+        <div class="sms-foot">
+          <span class="recommended-badge" id="rec3" style="display:none">建议发送</span>
+          <button class="btn-copy" onclick="cp(3,this)">复制</button>
+        </div>
+      </div>
+      <div class="sms-body" id="t3"></div>
+    </div>
+
+    <div class="sms-card" id="card4">
+      <div class="sms-top">
+        <span class="sms-tag" style="background:#FBEAEA;color:#7A1F1F">4 · 配送异常</span>
+        <div class="sms-foot">
+          <span class="dim-note" id="note4"></span>
+          <span class="recommended-badge" id="rec4" style="display:none">建议发送</span>
+          <button class="btn-copy" onclick="cp(4,this)">复制</button>
+        </div>
+      </div>
+      <div class="sms-body" id="t4"></div>
+    </div>
+
+    <div class="sms-card" id="card5">
+      <div class="sms-top">
+        <span class="sms-tag" style="background:#EEEAFB;color:#3A2880">5 · 未接配送电话 — 提醒预约</span>
+        <div class="sms-foot">
+          <span class="dim-note" id="note5"></span>
+          <span class="recommended-badge" id="rec5" style="display:none">建议发送</span>
+          <button class="btn-copy" onclick="cp(5,this)">复制</button>
+        </div>
+      </div>
+      <div class="sms-body" id="t5"></div>
+    </div>
+
+    <div class="sms-card" id="card6">
+      <div class="sms-top">
+        <span class="sms-tag" style="background:#ECF5E0;color:#2D5A0A">6 · 送达后 + 引导好评</span>
+        <div class="sms-foot">
+          <span class="recommended-badge" id="rec6" style="display:none">建议发送</span>
+          <button class="btn-copy" onclick="cp(6,this)">复制</button>
+        </div>
+      </div>
+      <div class="sms-body" id="t6"></div>
+    </div>
+
+    <div class="hint">点击「复制」后直接粘贴到 Amazon Buyer-Seller Messaging 发送。标注「建议发送」的是根据当前订单状态最应该发送的短信。</div>
+  </div>
+
+</div>
+
+<script>
+// Read URL params on load
+window.addEventListener('DOMContentLoaded', () => {
+  const p = new URLSearchParams(window.location.search);
+  const fields = ['name','address','custphone','status','carrier','tracking','date','reason','carrierphone','pro'];
+  let hasAny = false;
+  fields.forEach(id => {
+    const val = p.get(id);
+    if (val) {
+      const el = document.getElementById(id);
+      el.value = val;
+      el.classList.add('auto-filled');
+      hasAny = true;
+    }
+  });
+  if (hasAny) {
+    document.getElementById('autoBanner').classList.add('visible');
+    generate();
+  }
+});
+
+function g(id) { return document.getElementById(id).value.trim(); }
+function set(id, txt) { document.getElementById(id).textContent = txt; }
+function showRec(n) { document.getElementById('rec'+n).style.display = 'inline-block'; }
+function hideRec(n) { document.getElementById('rec'+n).style.display = 'none'; }
+function setHighlight(n, on) {
+  document.getElementById('card'+n).classList.toggle('highlight', on);
+}
+
+function generate() {
+  const name       = g('name')       || '[顾客姓名]';
+  const address    = g('address')    || '[收货地址]';
+  const custphone  = g('custphone')  || '[顾客电话]';
+  const status     = g('status');
+  const carrier    = g('carrier')    || '[Carrier Name]';
+  const tracking   = g('tracking')   || '[Tracking Number]';
+  const date       = g('date')       || '[送达日期]';
+  const reason     = g('reason');
+  const cphone     = g('carrierphone');
+  const pro        = g('pro');
+
+  // Templates
+  set('t1',
+`Hi ${name}! 😊 This is Leo from GZHAYYQ. We're getting your sofa ready to ship and want to make sure it reaches you without a hitch!
+
+Could you take a second to confirm your delivery info?
+
+📍 ${address}
+📞 ${custphone}
+
+A quick YES is all we need. Thank you so much!`);
+
+  set('t2',
+`Hi ${name}! Great news — your sofa has shipped! 🎉
+
+Carrier: ${carrier}
+Tracking #: ${tracking}
+
+Feel free to reach out anytime if you have questions. We're happy to help!
+
+— Leo @ GZHAYYQ`);
+
+  set('t3',
+`Hi ${name}! Your sofa is almost there! 🚚
+
+It's scheduled to arrive on ${date}. The delivery team will call you to confirm a time window — please keep an eye out for their call.
+
+If you have any questions in the meantime, just reply here and I'll be happy to help! 😊
+
+— Leo @ GZHAYYQ`);
+
+  const hasReason = reason.length > 0;
+  document.getElementById('card4').classList.toggle('dim', !hasReason);
+  document.getElementById('note4').textContent = hasReason ? '' : '填写异常原因后生效';
+  set('t4',
+`Hi ${name}, just wanted to give you a heads-up — there's been a slight delay with your sofa delivery due to ${reason || '[异常原因]'}.
+
+We're on it and will keep you updated every step of the way. We truly appreciate your patience! 🙏
+
+— Leo @ GZHAYYQ`);
+
+  const hasPro = pro.length > 0;
+  document.getElementById('card5').classList.toggle('dim', !hasPro);
+  document.getElementById('note5').textContent = hasPro ? '' : '填写 PRO# 后生效';
+  set('t5',
+`Hi ${name}! This is Leo from GZHAYYQ. 😊
+
+Our carrier tried to reach you to schedule your sofa delivery but wasn't able to get through. To get your delivery locked in, please give them a quick call:
+
+📞 ${cphone || '[承运商电话]'}
+PRO#: ${pro || '[PRO Number]'}
+
+Or simply reply here with a good callback number and we'll take care of the rest!
+
+— Leo @ GZHAYYQ`);
+
+  set('t6',
+`Hi ${name}! Your sofa has been delivered — hope you're loving it! 🛋️✨
+
+We'd truly appreciate it if you could leave us a quick review — it means the world to a small business like ours. 🙏
+
+And if anything isn't perfect, just reply here and we'll make it right. Enjoy!
+
+— Leo @ GZHAYYQ`);
+
+  // Clear all highlights/rec badges first
+  for (let i = 1; i <= 6; i++) { hideRec(i); setHighlight(i, false); }
+
+  // Smart suggestion based on status
+  const s = status;
+  const suggestEl = document.getElementById('statusSuggest');
+  if (s === '已下单' || s === '待发货') {
+    suggestEl.innerHTML = `<div class="status-suggest s1">📦 当前状态「${s}」— 建议发送第 1 条：发货前地址确认短信</div>`;
+    showRec(1); setHighlight(1, true);
+  } else if (s === '已发货') {
+    suggestEl.innerHTML = `<div class="status-suggest s2">🚚 当前状态「${s}」— 建议发送第 2 条：已发货通知</div>`;
+    showRec(2); setHighlight(2, true);
+  } else if (s === '已预约') {
+    suggestEl.innerHTML = `<div class="status-suggest s3">📅 当前状态「${s}」— 建议发送第 3 条：即将送达提醒</div>`;
+    showRec(3); setHighlight(3, true);
+  } else if (s === '已收货' || s === '已送达') {
+    suggestEl.innerHTML = `<div class="status-suggest s4">✅ 当前状态「${s}」— 建议发送第 6 条：送达后好评引导</div>`;
+    showRec(6); setHighlight(6, true);
+  } else {
+    suggestEl.innerHTML = '';
+  }
+
+  document.getElementById('results').classList.add('visible');
+  document.getElementById('divider').classList.add('visible');
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function cp(n, btn) {
+  navigator.clipboard.writeText(document.getElementById('t'+n).textContent).then(() => {
+    btn.textContent = '已复制 ✓';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') generate();
+});
+</script>
+</body>
+</html>
